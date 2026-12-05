@@ -172,7 +172,7 @@ class _ReaderScreenState extends State<ReaderScreen> {
     };
     final segs = (job['segments'] as List).map((s) {
       final m = Map<String, dynamic>.from(s as Map);
-      final rv = roleVoice[m['role']] as String?;
+      final rv = roleVoice[m['role']];
       if (rv != null && rv.isNotEmpty) m['voice'] = rv;
       return m;
     }).toList();
