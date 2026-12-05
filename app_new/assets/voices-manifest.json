@@ -1,0 +1,149 @@
+{
+ "format": "vbin-1",
+ "dtype": "fp16",
+ "source": "voices-voice1-nano.json",
+ "default_voice": "Minh Quân",
+ "total": 10,
+ "voices": [
+  {
+   "name": "Minh Quân",
+   "gender": "male",
+   "description": "Nam · Bắc · Phong cách tự nhiên",
+   "file": "minh-quan.vbin",
+   "size": 26016,
+   "sha256": "44f388b7a914c05d137995302841798fcab8f6f669514ab63da91376035d5867",
+   "dtype": "fp16",
+   "speaker_emb_len": 192,
+   "style_shape": [
+    50,
+    256
+   ]
+  },
+  {
+   "name": "Anh Khôi",
+   "gender": "male",
+   "description": "Nam · Bắc · Phong cách kể chuyện",
+   "file": "anh-khoi.vbin",
+   "size": 26016,
+   "sha256": "48e011b7cfaac7e638f55c7cf0b756b8746ad578a2f5575be7d49d9a5d610921",
+   "dtype": "fp16",
+   "speaker_emb_len": 192,
+   "style_shape": [
+    50,
+    256
+   ]
+  },
+  {
+   "name": "Hữu Quân",
+   "gender": "male",
+   "description": "Nam · Bắc · Phong cách tin tức",
+   "file": "huu-quan.vbin",
+   "size": 26016,
+   "sha256": "27ce0107ca6bff3f09c7b3af28d99d214b97b5bfb8212feed881d329f108af54",
+   "dtype": "fp16",
+   "speaker_emb_len": 192,
+   "style_shape": [
+    50,
+    256
+   ]
+  },
+  {
+   "name": "Mạnh Dũng",
+   "gender": "male",
+   "description": "Nam · Bắc · Phong cách tự nhiên",
+   "file": "manh-dung.vbin",
+   "size": 26016,
+   "sha256": "ce0a0422433894b7fc0648a6a4fa662570f318d9e57cd6bbf68b49047453cffe",
+   "dtype": "fp16",
+   "speaker_emb_len": 192,
+   "style_shape": [
+    50,
+    256
+   ]
+  },
+  {
+   "name": "Đức Trí",
+   "gender": "male",
+   "description": "Nam · Bắc · Phong cách đọc truyện",
+   "file": "uc-tri.vbin",
+   "size": 26016,
+   "sha256": "7282cb22ebf9f9b789546a1a8c75fe01d16872f4798048b6ca32a37782b1e6be",
+   "dtype": "fp16",
+   "speaker_emb_len": 192,
+   "style_shape": [
+    50,
+    256
+   ]
+  },
+  {
+   "name": "Mỹ Duyên",
+   "gender": "female",
+   "description": "Nữ · Bắc · Phong cách đọc truyện",
+   "file": "my-duyen.vbin",
+   "size": 26016,
+   "sha256": "52e2947aa69d39fdef682dcf891e59fff099345400b63a1af012fe6aef1fc0a0",
+   "dtype": "fp16",
+   "speaker_emb_len": 192,
+   "style_shape": [
+    50,
+    256
+   ]
+  },
+  {
+   "name": "Trúc Ly",
+   "gender": "female",
+   "description": "Nữ · Bắc · Phong cách tự nhiên",
+   "file": "truc-ly.vbin",
+   "size": 26016,
+   "sha256": "d48e6f9291f83fbd9a4b5b6ee51ffd62629d92194e57deceda05efaede60007f",
+   "dtype": "fp16",
+   "speaker_emb_len": 192,
+   "style_shape": [
+    50,
+    256
+   ]
+  },
+  {
+   "name": "Xuân Tiên",
+   "gender": "female",
+   "description": "Nữ · Bắc · Phong cách tin tức",
+   "file": "xuan-tien.vbin",
+   "size": 26016,
+   "sha256": "af5b36a3e9f64db6880037821545972b5b30f72bdbd44714cfe94288bc1d1dd6",
+   "dtype": "fp16",
+   "speaker_emb_len": 192,
+   "style_shape": [
+    50,
+    256
+   ]
+  },
+  {
+   "name": "Ái Hân",
+   "gender": "female",
+   "description": "Nữ · Nam · Phong cách tin tức",
+   "file": "ai-han.vbin",
+   "size": 26016,
+   "sha256": "ba323708b4bbaff69c94adc0d833e8847912bb88b3ff966cd96302b0dbf5aa2c",
+   "dtype": "fp16",
+   "speaker_emb_len": 192,
+   "style_shape": [
+    50,
+    256
+   ]
+  },
+  {
+   "name": "Ngọc Huyền - Warm & Expressive [SlIbvAdjmZF2ISXRI3SJ]",
+   "gender": "female",
+   "description": "Ngọc Huyền is a warm, expressive Vietnamese female voice with emotional depth, clear pronunciation,  (voice1.pro, nhom tu-tin)",
+   "file": "ngoc-huyen-warm-expressive-slibvadj.vbin",
+   "size": 26016,
+   "sha256": "d72570e1d59a38509c2692ecc5596e6778785d3f1cb722d235ee59008b23a36a",
+   "dtype": "fp16",
+   "speaker_emb_len": 192,
+   "style_shape": [
+    50,
+    256
+   ]
+  }
+ ]
+}

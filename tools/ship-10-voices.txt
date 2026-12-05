@@ -1,0 +1,14 @@
+# 10 giong ship san trong app (dung voi convert-voices.py --ship-list)
+# Tieu chi chon: toan giong Viet, mo ta ngan gon "Nam/Nu · Bac/Nam · phong cach",
+# can bang 5 nam / 5 nu, phu 4 phong cach (tu nhien / ke chuyen / tin tuc / doc truyen).
+# Minh Quan la default_voice cua bo preset.
+Minh Quân
+Anh Khôi
+Hữu Quân
+Mạnh Dũng
+Đức Trí
+Mỹ Duyên
+Trúc Ly
+Xuân Tiên
+Ái Hân
+Ngọc Huyền - Warm & Expressive [SlIbvAdjmZF2ISXRI3SJ]

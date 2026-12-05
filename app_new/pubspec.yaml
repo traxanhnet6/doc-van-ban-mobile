@@ -1,0 +1,57 @@
+name: doc_van_ban
+description: "Phan mem doc van ban offline da giong — tai lieu nhieu nhan vat + podcast. Chuyen file phu de / van ban thanh am thanh, chay an."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.4.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  # TTS he thong (Android TextToSpeech / iOS AVSpeechSynthesizer) — doc offline
+  flutter_tts: ^4.0.2
+  # Chon file (SRT/VTT/ASS/TXT/DOCX/PDF)
+  file_picker: ^8.1.2
+  # Luu file am thanh xuat ra
+  path_provider: ^2.1.4
+  permission_handler: ^11.3.1
+  # Phat audio (nghe lai, dong bo phu de)
+  audioplayers: ^6.1.0
+  # Chay an (Android WorkManager / foreground service)
+  workmanager: ^0.5.2
+  flutter_local_notifications: ^17.2.2
+  # Doc PDF/DOCX
+  # (PDF: dung pdf package de trich text; DOCX: dung archive + xml)
+  pdf: ^3.11.1
+  archive: ^3.6.1
+  xml: ^6.5.0
+  # Luu cai dat
+  shared_preferences: ^2.2.3
+  # HTTP (kiem tra cap nhat)
+  http: ^1.2.2
+  # Thong tin phien ban app (muc Cap nhat)
+  package_info_plus: ^8.0.0
+  # Mo link (tai APK cap nhat)
+  url_launcher: ^6.3.0
+  onnxruntime: ^1.4.1
+  record: ^6.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/voices-catalog.json
+    - assets/intonations.json
+    - assets/vieneu-nano-config.json
+    - assets/null_spk.f32
+    - assets/null_style.f32
+    # 10 giong VieNeu ship san (FP16, 254 KiB) + manifest rut gon.
+    # 2.001 giong con lai tai theo yeu cau (xem VieNeuVoiceStore).
+    - assets/voices-manifest.json
+    - assets/voices/
