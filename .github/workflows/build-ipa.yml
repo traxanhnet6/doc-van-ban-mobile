@@ -20,8 +20,12 @@ jobs:
       - uses: actions/checkout@v4
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.24.5'
+          flutter-version: '3.29.3'
           channel: 'stable'
+      - name: Bat Swift Package Manager (iOS)
+        # Flutter 3.24-3.41: SPM chua bat mac dinh; flutter_onnxruntime
+        # can SPM de tai ORT tu mirror masicai (may chu Microsoft chet).
+        run: flutter config --enable-swift-package-manager
       - name: Lay dependencies
         run: flutter pub get
       - name: Kiem tra code

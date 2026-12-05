@@ -3,7 +3,7 @@ import 'dart:io';
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'package:flutter/services.dart' show rootBundle;
-import 'package:onnxruntime/onnxruntime.dart';
+import 'package:flutter_onnxruntime/flutter_onnxruntime.dart';
 
 /// Engine suy luan VieNeu-TTS v3 Nano chay truc tiep tren dien thoai
 /// bang ONNX Runtime Mobile (CPU).
@@ -19,6 +19,15 @@ import 'package:onnxruntime/onnxruntime.dart';
 ///
 /// Giong doc duoc truyen vao duoi dang [speakerEmb (192), style (50x256)]
 /// — doc tu file binary giong (xem VieNeuVoiceStore) hoac JSON preset.
+///
+/// Backend ONNX: flutter_onnxruntime 1.9.1 (ORT 1.28.0). Plugin cu
+/// `onnxruntime` 1.4.1 da bi bo va pod iOS `onnxruntime-c` 1.15.1 cua no
+/// khong con tai duoc (may chu Microsoft 404) nen doi sang plugin nay:
+/// iOS dung Swift Package Manager (mirror masicai, khong phu thuoc
+/// may chu Microsoft), Android dung Maven. API khac ban cu: session
+/// tao bang createSession(path), run() la async va tra Map theo ten
+/// output, tensor tao bang OrtValue.fromList (async), giai phong bang
+/// dispose()/close(). Logic suy luan (Euler, CFG, trim/fade) giu nguyen.
 class VieNeuEngine {
   static const int sampleRate = 24000;
 
@@ -33,6 +42,8 @@ class VieNeuEngine {
   static const int _latentChannels = 144;
   static const int _maxChunkSeconds = 15;
   static const int _minFrames = 2;
+
+  final OnnxRuntime _ort = OnnxRuntime();
 
   OrtSession? _textEncoder;
   OrtSession? _durationPredictor;
@@ -73,43 +84,44 @@ class VieNeuEngine {
   /// null_spk/null_style doc tu asset `assets/null_spk.f32`,
   /// `assets/null_style.f32` (neu khong co trong [modelDir]).
   Future<void> load({required String modelDir, int threads = 4}) async {
-    final opts = OrtSessionOptions()
-      ..setIntraOpNumThreads(threads)
-      ..setInterOpNumThreads(1)
-      ..setSessionGraphOptimizationLevel(
-          GraphOptimizationLevel.ortEnableAll);
+    // flutter_onnxruntime khong co tuy chon graph optimization level
+    // (ORT mac dinh da bat ORT_ENABLE_ALL, tuong duong ban cu).
+    final opts = OrtSessionOptions(
+      intraOpNumThreads: threads,
+      interOpNumThreads: 1,
+    );
 
     final dir = Directory(modelDir);
-    _textEncoder = OrtSession.fromFile(
+    _textEncoder = await _ort.createSession(
         _resolveModel(dir, 'text_encoder.onnx', [
           'text_encoder.fp16.onnx',
           'text_encoder.int8.onnx',
           'text_encoder.onnx',
-        ]),
-        opts);
-    _durationPredictor = OrtSession.fromFile(
+        ]).path,
+        options: opts);
+    _durationPredictor = await _ort.createSession(
         _resolveModel(dir, 'duration_predictor.onnx', [
           'duration_predictor.int8.onnx',
           'duration_predictor.onnx',
-        ]),
-        opts);
-    _vectorEstimator = OrtSession.fromFile(
+        ]).path,
+        options: opts);
+    _vectorEstimator = await _ort.createSession(
         _resolveModel(dir, 'vector_estimator.onnx', [
           'vector_estimator.fp16.onnx',
           'vector_estimator.int8.onnx',
           'vector_estimator.onnx',
-        ]),
-        opts);
-    _codecDecoder = OrtSession.fromFile(
+        ]).path,
+        options: opts);
+    _codecDecoder = await _ort.createSession(
         _resolveModel(dir, 'codec_decoder.onnx', [
-          // FP16 truoc: INT8 dung ConvInteger, plugin onnxruntime 1.4.1
-          // (ORT 1.15.1) khong co kernel cho op nay ("Could not find an
-          // implementation for ConvInteger") — chi FP16 moi load duoc.
+          // FP16 truoc: ban ORT cu (1.15.1) khong co kernel ConvInteger
+          // cho INT8 ("Could not find an implementation for ConvInteger").
+          // ORT 1.28 da co kernel nay, nhung van uu tien FP16.
           'codec_decoder.fp16.onnx',
           'codec_decoder.int8.onnx',
           'codec_decoder.onnx',
-        ]),
-        opts);
+        ]).path,
+        options: opts);
 
     // Vocab + emotion map tu asset (da trich tu config.json goc).
     final cfgStr =
@@ -138,32 +150,65 @@ class VieNeuEngine {
     final nullIds = [
       [_bos, _eos]
     ];
-    final nullCtxOut = _textEncoder!.run(
-      OrtRunOptions(),
-      {
-        'ids': OrtValueTensor.createTensorWithDataList(
-            [Int64List.fromList(nullIds[0])], [1, 2]),
-        'style': OrtValueTensor.createTensorWithDataList(
-            [_nullStyle!], [1, 50, 256]),
-      },
-    );
-    _nullCtx = _flattenDouble3(nullCtxOut[0]!.value);
+    _nullCtx = await _runFirstOutput(_textEncoder!, {
+      'ids': await OrtValue.fromList(
+          Int64List.fromList(nullIds[0]), [1, 2]),
+      'style': await OrtValue.fromList(_nullStyle!, [1, 50, 256]),
+    });
     _ctxDim = _nullCtx!.length ~/ 2;
     _nullMask = [
       [true, true]
     ];
-    for (final v in nullCtxOut) {
-      v?.release();
-    }
   }
 
-  void dispose() {
+  Future<void> dispose() async {
+    await _textEncoder?.close();
+    await _durationPredictor?.close();
+    await _vectorEstimator?.close();
+    await _codecDecoder?.close();
     _textEncoder = null;
     _durationPredictor = null;
     _vectorEstimator = null;
     _codecDecoder = null;
     _nullCtx = null;
     _nullMask = null;
+  }
+
+  /// Chay 1 session roi tra output dau tien dang Float32List phang.
+  /// Tu giai phong output + cac input sau khi chay xong.
+  /// (Cac model deu chi co 1 output.)
+  Future<Float32List> _runFirstOutput(
+    OrtSession session,
+    Map<String, OrtValue> inputs,
+  ) async {
+    final outputs = await session.run(inputs);
+    final out = outputs.values.first;
+    try {
+      return _flattenDouble3(await out.asList());
+    } finally {
+      await out.dispose();
+      for (final v in inputs.values) {
+        await v.dispose();
+      }
+    }
+  }
+
+  /// Chay 1 session roi tra output dau tien dang scalar double.
+  /// Tu giai phong output + cac input sau khi chay xong.
+  Future<double> _runScalar(
+    OrtSession session,
+    Map<String, OrtValue> inputs,
+  ) async {
+    final outputs = await session.run(inputs);
+    final out = outputs.values.first;
+    try {
+      return _asDoubleScalar(await out.asList());
+    } finally {
+      await out.dispose();
+      for (final v in inputs.values) {
+        await v.dispose();
+      }
+    }
   }
 
   /// Map chuoi phoneme (IPA, co the chua <|emotion_k|>) -> ids [1, L].
@@ -203,38 +248,19 @@ class VieNeuEngine {
         1, (_) => List<bool>.generate(l, (i) => ids[i] != _pad));
 
     // 1. text_encoder -> ctx [1, L, C]
-    final ctxOut = _textEncoder!.run(
-      OrtRunOptions(),
-      {
-        'ids': OrtValueTensor.createTensorWithDataList(
-            [Int64List.fromList(ids)], [1, l]),
-        'style': OrtValueTensor.createTensorWithDataList(
-            [style], [1, 50, 256]),
-      },
-    );
-    final ctx = _flattenDouble3(ctxOut[0]!.value);
+    final ctx = await _runFirstOutput(_textEncoder!, {
+      'ids': await OrtValue.fromList(Int64List.fromList(ids), [1, l]),
+      'style': await OrtValue.fromList(style, [1, 50, 256]),
+    });
     final ctxDim = ctx.length ~/ l;
-    for (final v in ctxOut) {
-      v?.release();
-    }
 
     // 2. duration_predictor -> log duration -> so giay
     final spk = Float32List(192)..setRange(0, 192, speakerEmb);
-    final durOut = _durationPredictor!.run(
-      OrtRunOptions(),
-      {
-        'ctx': OrtValueTensor.createTensorWithDataList(
-            [ctx], [1, l, ctxDim]),
-        'ctx_mask':
-            OrtValueTensor.createTensorWithDataList(mask),
-        'spk': OrtValueTensor.createTensorWithDataList(
-            [spk], [1, 192]),
-      },
-    );
-    final logS = _asDoubleScalar(durOut[0]!.value);
-    for (final v in durOut) {
-      v?.release();
-    }
+    final logS = await _runScalar(_durationPredictor!, {
+      'ctx': await OrtValue.fromList(ctx, [1, l, ctxDim]),
+      'ctx_mask': await OrtValue.fromList(mask, [1, l]),
+      'spk': await OrtValue.fromList(spk, [1, 192]),
+    });
     final secs = math.min(
         math.exp(logS) / math.max(speed, 1e-3), _maxChunkSeconds.toDouble());
     final t = math.max(_minFrames, (secs * _fps).round());
@@ -252,10 +278,10 @@ class VieNeuEngine {
     });
     for (var i = 0; i < n; i++) {
       final tIn = Float32List.fromList([tg[i]]);
-      var v = _runVectorEstimator(
+      var v = await _runVectorEstimator(
           x, t, tIn, ctx, [1, l, ctxDim], mask, spk, style);
       if (cfg > 0) {
-        final vu = _runVectorEstimator(x, t, tIn, _nullCtx!,
+        final vu = await _runVectorEstimator(x, t, tIn, _nullCtx!,
             [1, 2, _ctxDim], _nullMask!, _nullSpk!, _nullStyle!);
         for (var j = 0; j < v.length; j++) {
           v[j] = vu[j] + cfg * (v[j] - vu[j]);
@@ -268,24 +294,16 @@ class VieNeuEngine {
     }
 
     // 4. codec_decoder -> waveform [1, 1, N] -> [N]
-    final decOut = _codecDecoder!.run(
-      OrtRunOptions(),
-      {
-        'x': OrtValueTensor.createTensorWithDataList(
-            [x], [1, _latentChannels, t]),
-      },
-    );
-    final wavFlat = _flattenDouble3(decOut[0]!.value);
-    for (final v in decOut) {
-      v?.release();
-    }
+    final wavFlat = await _runFirstOutput(_codecDecoder!, {
+      'x': await OrtValue.fromList(x, [1, _latentChannels, t]),
+    });
     final raw = Float32List.fromList(
         wavFlat.map((e) => e.clamp(-1.0, 1.0).toDouble()).toList());
     return _trimAndFade(raw);
   }
 
   /// [ctx] la Float32List phang [1, L, C] (shape cho boi [ctxShape]).
-  Float32List _runVectorEstimator(
+  Future<Float32List> _runVectorEstimator(
     Float32List x,
     int t,
     Float32List tIn,
@@ -294,26 +312,18 @@ class VieNeuEngine {
     List<List<bool>> mask,
     Float32List spk,
     Float32List style,
-  ) {
-    final out = _vectorEstimator!.run(
-      OrtRunOptions(),
-      {
-        'x': OrtValueTensor.createTensorWithDataList(
-            [x], [1, _latentChannels, t]),
-        't': OrtValueTensor.createTensorWithDataList([tIn], [1]),
-        'ctx': OrtValueTensor.createTensorWithDataList([ctx], ctxShape),
-        'ctx_mask': OrtValueTensor.createTensorWithDataList(mask),
-        'spk': OrtValueTensor.createTensorWithDataList(
-            [spk], [1, 192]),
-        'style': OrtValueTensor.createTensorWithDataList(
-            [style], [1, 50, 256]),
-      },
-    );
-    final v = _flattenDouble3(out[0]!.value);
-    for (final o in out) {
-      o?.release();
-    }
-    return v;
+  ) async {
+    final maskRows = mask.length;
+    final maskCols = mask.isNotEmpty ? mask[0].length : 0;
+    return _runFirstOutput(_vectorEstimator!, {
+      'x': await OrtValue.fromList(x, [1, _latentChannels, t]),
+      't': await OrtValue.fromList(tIn, [1]),
+      'ctx': await OrtValue.fromList(ctx, ctxShape),
+      'ctx_mask':
+          await OrtValue.fromList(mask, [maskRows, maskCols]),
+      'spk': await OrtValue.fromList(spk, [1, 192]),
+      'style': await OrtValue.fromList(style, [1, 50, 256]),
+    });
   }
 
   /// Cat im lang 2 dau (giu 0.04s moi dau) + fade cosine 0.015s.
@@ -374,8 +384,8 @@ class VieNeuEngine {
 
 /// Flatten nested List 3 chieu ve Float32List.
 /// QUAN TRONG: phai giu Float32List + shape tuong minh khi dua lai vao
-/// session khac — dua List<double> long nhau se bi onnxruntime tao thanh
-/// tensor DOUBLE (model can FLOAT) va loi "Unexpected input data type".
+/// session khac — dua List<double> long nhau se bi tao thanh tensor
+/// DOUBLE (model can FLOAT) va loi "Unexpected input data type".
 Float32List _flattenDouble3(dynamic v) {
   final out = <double>[];
   void walk(dynamic node) {

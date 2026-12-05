@@ -35,7 +35,11 @@ dependencies:
   package_info_plus: ^8.0.0
   # Mo link (tai APK cap nhat)
   url_launcher: ^6.3.0
-  onnxruntime: ^1.4.1
+  # ONNX Runtime Mobile (VieNeu-TTS truc tiep tren may).
+  # flutter_onnxruntime 1.9.1 (ORT 1.28.0): plugin `onnxruntime` 1.4.1
+  # da bi bo, pod iOS onnxruntime-c 1.15.1 cua no khong con tai duoc
+  # (may chu Microsoft 404); ban nay dung SPM tren iOS (mirror masicai).
+  flutter_onnxruntime: ^1.9.1
   record: ^6.2.1
 
 dev_dependencies:

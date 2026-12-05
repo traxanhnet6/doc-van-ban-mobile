@@ -151,7 +151,7 @@ class VieNeuTtsService {
 
   Future<void> dispose() async {
     await _player?.dispose();
-    _engine.dispose();
+    await _engine.dispose();
   }
 
   /// Tach text thanh cau (moi cau ≤ ~15s doc — gioi han cua model).
