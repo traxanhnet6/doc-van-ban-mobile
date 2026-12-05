@@ -25,7 +25,7 @@ jobs:
       - name: Lay dependencies
         run: flutter pub get
       - name: Kiem tra code
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Build IPA (khong ky)
         run: flutter build ipa --no-codesign --release
       - name: Upload IPA

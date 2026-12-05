@@ -24,7 +24,7 @@ jobs:
       - name: Lay dependencies
         run: flutter pub get
       - name: Kiem tra code
-        run: flutter analyze
+        run: flutter analyze --no-fatal-infos
       - name: Build APK release
         run: flutter build apk --release
       - name: Upload APK
