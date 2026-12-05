@@ -21,6 +21,7 @@ jobs:
         with:
           flutter-version: '3.24.5'
           channel: 'stable'
+          java-version: '17'
       - name: Lay dependencies
         run: flutter pub get
       - name: Kiem tra code
