@@ -1,0 +1,35 @@
+# Build IPA (iOS, CHUA KY) — chay tren GitHub Actions (macOS)
+# Kich hoat: push tag 'v*' hoac chay tay (workflow_dispatch).
+# Ket qua: file IPA CHUA KY tai muc Artifacts (Runner-unsigned.ipa).
+# Thanh tu ky IPA nay bang chung chi cua anh (Xcode / codesign / AltStore / TrollStore...).
+name: Build IPA (unsigned)
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+jobs:
+  build-ipa:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: app_new
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.24.5'
+          channel: 'stable'
+      - name: Lay dependencies
+        run: flutter pub get
+      - name: Kiem tra code
+        run: flutter analyze
+      - name: Build IPA (khong ky)
+        run: flutter build ipa --no-codesign --release
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-unsigned-ipa
+          path: app_new/build/ios/ipa/*.ipa
