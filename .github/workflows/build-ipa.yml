@@ -32,6 +32,13 @@ jobs:
         run: flutter analyze --no-fatal-infos --no-fatal-warnings
       - name: Build IPA (khong ky)
         run: flutter build ipa --no-codesign --release
+      - name: Dong goi IPA chua ky (tu .xcarchive)
+        run: |
+          mkdir -p Payload
+          cp -r build/ios/archive/Runner.xcarchive/Products/Applications/Runner.app Payload/
+          mkdir -p build/ios/ipa
+          zip -r build/ios/ipa/Runner-unsigned.ipa Payload
+          rm -rf Payload
       - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
