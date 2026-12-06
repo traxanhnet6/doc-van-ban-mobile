@@ -27,7 +27,15 @@ class VieNeuVoiceStore {
   static const int styleCols = 256;
 
   final Map<String, VieNeuVoiceData> _cache = {};
-  Map<String, dynamic>? _manifest;
+  // Manifest dung chung cho moi instance (static) — de sau khi tai xong
+  // goi giong day du, invalidateManifestCache() lam moi cho moi noi dung.
+  static Map<String, dynamic>? _manifest;
+
+  /// Xoa cache manifest (goi sau khi tai xong goi giong day du) — lan
+  /// doc manifest ke tiep se doc lai file tren dia (ban day du 2.011 giong).
+  static void invalidateManifestCache() {
+    _manifest = null;
+  }
 
   /// Thu muc chua file .vbin + manifest (trong app documents).
   Future<Directory> get _voicesDir async {

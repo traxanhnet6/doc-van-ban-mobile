@@ -31,6 +31,8 @@ dependencies:
   shared_preferences: ^2.2.3
   # HTTP (kiem tra cap nhat)
   http: ^1.2.2
+  # SHA-256 (kiem tra file model/giong tai ve)
+  crypto: ^3.0.8
   # Thong tin phien ban app (muc Cap nhat)
   package_info_plus: ^8.0.0
   # Mo link (tai APK cap nhat)

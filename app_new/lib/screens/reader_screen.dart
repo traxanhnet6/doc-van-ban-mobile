@@ -9,6 +9,7 @@ import '../services/catalog_service.dart';
 import '../services/tts_service.dart';
 import '../services/vietnamese_g2p.dart';
 import '../services/vieneu_tts_service.dart';
+import '../widgets/download_cards.dart';
 import 'voice_picker_screen.dart';
 
 /// Man hinh Doc: hien cac doan, cho gan giong cho tung vai, chon ngu dieu
@@ -285,6 +286,14 @@ class _ReaderScreenState extends State<ReaderScreen> {
               ],
             ),
           ),
+          // The tai model VieNeu (hien khi model chua tai — Thanh bao IPA
+          // khong co cho tai model). Tai xong thi _checkVieNeu cap nhat lai.
+          if (!_vieneuReady)
+            Padding(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+              child: ModelDownloadCard(onDownloaded: _checkVieNeu),
+            ),
           // Vai + giong
           SizedBox(
             height: 64,

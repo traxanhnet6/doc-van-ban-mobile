@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../services/update_service.dart';
+import '../widgets/download_cards.dart';
 
 /// Cai dat + muc "Cap nhat phan mem".
 class SettingsScreen extends StatefulWidget {
@@ -172,15 +173,28 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
           ],
           const Divider(),
+          const Text('Model & Giong doc VieNeu',
+              style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+          const SizedBox(height: 8),
+          const Text(
+            'Tai model + giong 1 lan tu GitHub Release (can mang). Sau do '
+            'doc offline hoan toan bang giong VieNeu, khong can copy file tay.',
+            style: TextStyle(color: Colors.grey),
+          ),
+          const SizedBox(height: 8),
+          const ModelDownloadCard(),
+          const SizedBox(height: 8),
+          const VoicesDownloadCard(),
+          const Divider(),
           const Text('Gioi han da biet',
               style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
           const SizedBox(height: 8),
           const Text(
-            '• Man hinh Doc doc truc tiep bang giong VieNeu (khi model ~139 MB '
+            '• Man hinh Doc doc truc tiep bang giong VieNeu (khi model ~124 MB '
             'da tai) — neu chua tai model thi dung giong HE THONG lam fallback. '
             'Bat/tat VieNeu bang cong tac o man hinh Doc.\n'
-            '• Giong VieNeu (2.011 giong): 10 giong ship san, con lai tai them '
-            'theo yeu cau (moi giong ~25 KiB).\n'
+            '• Giong VieNeu (2.011 giong): 10 giong ship san, con lai tai ca '
+            'goi 1 lan (~47,5 MB) o tab Giong doc hoac o day.\n'
             '• Xuat render-job o man hinh Doc de render tren PC (phuong an cu, '
             'giu lam fallback).\n'
             '• iOS: tao file am thanh chi chay khi app mo (background rat han che).\n'

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/voice.dart';
 import '../services/catalog_service.dart';
+import '../widgets/download_cards.dart';
 import 'record_voice_screen.dart';
 
 /// Tab "Giong doc": duyet 2.011 giong VieNeu (ten, gioi tinh, nhom ngu dieu).
@@ -107,6 +108,11 @@ class _VoicesScreenState extends State<VoicesScreen> {
       ),
       body: Column(
         children: [
+          // The tai goi giong (2.011 giong) — tai 1 lan ca goi.
+          Padding(
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+            child: VoicesDownloadCard(onDownloaded: _load),
+          ),
           Padding(
             padding: const EdgeInsets.all(12),
             child: TextField(
