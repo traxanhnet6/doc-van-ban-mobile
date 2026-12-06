@@ -20,7 +20,7 @@ dependencies:
   # Phat audio (nghe lai, dong bo phu de)
   audioplayers: ^6.1.0
   # Chay an (Android WorkManager / foreground service)
-  workmanager: ^0.5.2
+  workmanager: ^0.7.0
   flutter_local_notifications: ^17.2.2
   # Doc PDF/DOCX
   # (PDF: dung pdf package de trich text; DOCX: dung archive + xml)
